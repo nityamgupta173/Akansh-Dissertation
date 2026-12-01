@@ -1,6 +1,7 @@
 """Build the HADP unit-performance model as a formula-driven Excel workbook.
 
-Usage: python3 -I build_xlsx.py <df.pkl> <out.xlsx>
+Usage: python3 -I build_xlsx.py <HADP_Unit-wise_data.xlsx | df.pkl> <out.xlsx> [Format_Excel_Output_.xlsx]
+With the company format file, the first sheet ("Sheet1") reproduces that format and holds the output.
 Raw OTA data is written as-is (including text anomalies); every metric, flag,
 score and summary is an Excel formula so the workbook recalculates on edit.
 """
@@ -14,8 +15,10 @@ from openpyxl.comments import Comment
 from openpyxl.utils import get_column_letter as CL
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from archetype import archetype
+from output_sheet import write_output
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+TEMPLATE = sys.argv[3] if len(sys.argv) > 3 else None
 if SRC.endswith('.xlsx'):   # raw OTA export: title rows above the header, data in B:N
     df = pd.read_excel(SRC, header=3, usecols='B:N')
     df.columns = ['unit','activity','sector','division','district','status','since','unit_cost','subsidy',
@@ -94,7 +97,7 @@ def widths(ws, ws_widths):
         ws.column_dimensions[CL(i)].width = w
 
 # ---------- sheet order ----------
-sh = {k: wb.create_sheet(k) for k in ['README','Inputs','Slide_Numbers','Portfolio','Patterns','Tiers',
+sh = {k: wb.create_sheet(k) for k in (['Sheet1'] if TEMPLATE else []) + ['README','Inputs','Slide_Numbers','Portfolio','Patterns','Tiers',
                                        'Reallocation','DQ','Activity','Peers','Top_Bottom','Data']}
 
 # ---------- Data named ranges ----------
@@ -620,12 +623,13 @@ for j, sct in enumerate(SECT):
 r_ = 23 + len(SECT) + 1
 ws.append([])
 ws.append(hdr(ws, ['D. OTA validation rules to switch on', '', '', 'Why']))
-for rule, why in [('Block save if subsidy > benchmark unit cost', 'Removes the largest error class and flags over-sanction'),
-                  ('Block save if profit > revenue; require both', 'Accounting identity'),
-                  ('Numeric-only fields with Indian-format parsing (no "1.75.500")', 'Text entries break every calculation'),
-                  ('Value in-kind support (seed, demo plots) in ₹ at sanction', 'Otherwise ROI cannot be computed for in-kind schemes'),
-                  ('Capture baseline income at application', 'Lets HADP measure the increment caused by the subsidy, not total farm income'),
-                  ('Geo-tagged photo + date check (functional date ≥ sanction date)', 'Cheap verification of functionality')]:
+RULES = [('Block save if subsidy > benchmark unit cost', 'Removes the largest error class and flags over-sanction'),
+         ('Block save if profit > revenue; require both', 'Accounting identity'),
+         ('Numeric-only fields with Indian-format parsing (no "1.75.500")', 'Text entries break every calculation'),
+         ('Value in-kind support (seed, demo plots) in ₹ at sanction', 'Otherwise ROI cannot be computed for in-kind schemes'),
+         ('Capture baseline income at application', 'Lets HADP measure the increment caused by the subsidy, not total farm income'),
+         ('Geo-tagged photo + date check (functional date ≥ sanction date)', 'Cheap verification of functionality')]
+for rule, why in RULES:
     ws.append([rule, None, None, why])
 
 # ======================= Top_Bottom =======================
@@ -765,6 +769,7 @@ L = [
  ('Training', 'Treated as a driver to test, not as an outcome metric.', None),
  (None, None, None),
  ('Sheet guide', None, f_bold),
+ ('Sheet1', 'Company output format (GDI template): candidate details in row 2, then 16 numbered output sections. Every value is a live link to the sheets below. Section 16 indexes every number on the slide.', None),
  ('Inputs', 'Weights, thresholds, caps, haircut, ticket bands. Change here; everything recalculates.', None),
  ('Slide_Numbers', 'Every number on the slide with a live link to its source cell.', None),
  ('Portfolio', 'Totals, sector, ticket size, activity quadrants, unit archetypes.', None),
@@ -783,5 +788,10 @@ L = [
 for a, b, fnt in L:
     ws.append([cell(ws, a, fnt or f_bold) if a else None, cell(ws, b, align=wrap) if b else None])
 
+if TEMPLATE:
+    last = write_output(sh['Sheet1'], TEMPLATE, dict(
+        S0=S0, S1=S1, B0=B0, B1=B1, Q0=Q0, Q1=Q1, E0=E0, E1=E1, D0=D0, D1=D1, T0=T0, T1=T1, TS0=TS0, TS1=TS1,
+        A0=A0, SEGS=SEGS, SWAPS=SWAPS, REL=[t_ for _, t_ in rel], ACTS=list(act.activity), RULES=RULES, SN=SN), NF)
+    print('Sheet1 output runs to row', last)
 wb.save(OUT)
 print('saved', OUT, dict(N=N, A0=A0, A1=A1, P0=P0, P1=P1, **PORT, **PAT))

@@ -231,7 +231,7 @@ s.addText(`Hard checks (subsidy ≤ unit cost, profit ≤ revenue), baseline inc
 s.addText([
   { text: `Base: ${int("5")} decision-grade units (functional and passing 5 OTA logic checks) of ${int("1")}; dummy data. Income return = annual profit ÷ sanctioned subsidy (ratio of sums). UPI = 50/30/20 weighted peer-percentile score. Scenarios keep the budget fixed and cut recipient returns by 25% for diminishing returns. Every figure is live-linked in ` },
   { text: XLSX_NAME, options: { hyperlink: { url: XLSX_NAME, tooltip: "Open the Excel model" }, color: C.text2, bold: true } },
-  { text: " (sheet Slide_Numbers → Portfolio, Patterns, Tiers, Reallocation, DQ)." },
+  { text: " – company output sheet (Sheet1), section 16 “Slide figure index”, backed by the calculation sheets." },
 ], txt({ x: 0.4, y: 6.98, w: 11.95, h: 0.38, fontSize: NOTE, color: C.accent4, valign: "middle", objectName: "footnote" }));
 
 s.addNotes(

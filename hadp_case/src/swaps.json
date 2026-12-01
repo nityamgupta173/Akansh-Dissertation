@@ -1,0 +1,29 @@
+[
+ {
+  "label": "Hi-tech → low-cost polyhouses",
+  "fr": "Application for Hi-Tech Protected Cultivation of Vegetable Crops",
+  "to": "Application for Low Cost Protected Cultivation of Vegetable Crops",
+  "fr_roi": 0.05513375549653,
+  "fr_pd": 9.41732837875975,
+  "to_roi": 0.15976894042337,
+  "to_pd": 45.7173835960854
+ },
+ {
+  "label": "Heifer units → milk SHG/FPOs",
+  "fr": "Satellite Heifer Rearing Unit",
+  "to": "Application for Assistance to Milk SHGs/FPOs",
+  "fr_roi": 0.00712886019339467,
+  "fr_pd": 27.3982196221249,
+  "to_roi": 0.250035058736664,
+  "to_pd": 81.6629527424166
+ },
+ {
+  "label": "Commercial sheep farms → CFCs",
+  "fr": "Application form for establishment of sheep/goat farm (commercial)",
+  "to": "Application form for Common Facilitation Centres (CFCs)",
+  "fr_roi": 0.128257598704041,
+  "fr_pd": 85.6294413916457,
+  "to_roi": 0.274229906437186,
+  "to_pd": 124.656116957796
+ }
+]
